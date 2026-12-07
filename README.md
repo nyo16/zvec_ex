@@ -1,13 +1,13 @@
 # Zvec
 
-Elixir NIF bindings for [zvec](https://github.com/alibaba/zvec) (v0.8.0), an in-process vector database from Alibaba.
+Elixir NIF bindings for [zvec](https://github.com/alibaba/zvec) (v0.9.0), an in-process vector database from Alibaba.
 
 Built with [Fine](https://github.com/elixir-nx/fine) for ergonomic C++ NIF integration. Vectors pass as raw binaries for zero-overhead encoding. All blocking operations run on dirty schedulers.
 
 ## Requirements
 
 - Elixir >= 1.16
-- CMake >= 3.26
+- CMake >= 3.26 for source builds. Use 4.3.4 on macOS; 4.5.1 fails to configure Arrow's bundled Boost.Locale.
 - C++17 compiler (GCC 7+ or Clang 5+)
 - Git (to clone zvec source on first build)
 
@@ -16,7 +16,7 @@ Built with [Fine](https://github.com/elixir-nx/fine) for ergonomic C++ NIF integ
 ```elixir
 def deps do
   [
-    {:zvec, "~> 0.8.0"}
+    {:zvec, "~> 0.9.0"}
   ]
 end
 ```
@@ -24,6 +24,8 @@ end
 Precompiled NIFs are downloaded for `aarch64-apple-darwin`. On other targets the first `mix compile` clones and builds zvec from source (~5 minutes). Subsequent compiles are instant.
 
 Set `ZVEC_BUILD=true` to always compile the NIF from source (required when changing `c_src/zvec_nif.cpp`; CI sets it).
+
+After publishing, run `elixir scripts/release_smoke.exs 0.9.0` to test the exact Hex release in a fresh install. On Apple Silicon the check requires the precompiled NIF; it will not fall back to a source build.
 
 ## Quick Start
 
@@ -95,7 +97,7 @@ schema =
 | `:ivf` | Large-scale datasets | `n_list`, `n_iters`, `use_soar` |
 | `:vamana` | Graph ANN | `max_degree`, `search_list_size`, `alpha`, `two_pass_build` |
 | `:diskann` | Disk-resident ANN | `max_degree`, `list_size`, `pq_chunk_num` |
-| `:hnsw_rabitq` / `:ivf_rabitq` | RaBitQ-compressed ANN (x86_64 Linux/Windows only) | `total_bits`, `num_clusters` / `n_list` |
+| `:hnsw_rabitq` / `:ivf_rabitq` | RaBitQ-compressed ANN (x86_64 and ARM64 on macOS/Linux) | `total_bits`, `num_clusters` / `n_list` |
 
 All vector indexes take `metric_type`: `:cosine`, `:l2`, or `:ip` (inner product).
 

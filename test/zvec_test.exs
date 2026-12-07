@@ -786,11 +786,11 @@ defmodule ZvecTest do
     end
 
     test "index and query options find the nearest document" do
-      # enable_rotate is exercised on IVF only: with zvec 0.8.0, HNSW + rotation
-      # returns near-random neighbours even for exact-match queries.
       specs = [
         {"hnsw_uint4", %{type: :hnsw, quantize_type: :uniform_uint4}, %{type: :hnsw}},
         {"hnsw_uint8", %{type: :hnsw, quantize_type: :uniform_uint8}, %{type: :hnsw}},
+        {"hnsw_int8_rotated", %{type: :hnsw, quantize_type: :int8, enable_rotate: true},
+         %{type: :hnsw}},
         {"hnsw_int8_refine",
          %{
            type: :hnsw,

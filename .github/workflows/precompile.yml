@@ -11,16 +11,16 @@ env:
 jobs:
   precompile:
     strategy:
-      matrix:
+      matrix: &release_matrix
         include:
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             otp: '27'
             elixir: '1.18'
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
-            otp: '28'
-            elixir: '1.18'
+            otp: '29'
+            elixir: '1.20'
 
     runs-on: ${{ matrix.os }}
     permissions:
@@ -34,7 +34,7 @@ jobs:
           otp-version: ${{ matrix.otp }}
           elixir-version: ${{ matrix.elixir }}
       - name: Install cmake
-        run: brew install cmake
+        run: .github/scripts/setup-cmake.sh
       - run: mix deps.get
       - name: Create precompiled library
         run: |
@@ -51,7 +51,7 @@ jobs:
 
   checksum:
     needs: precompile
-    runs-on: macos-14
+    runs-on: macos-15
     permissions:
       contents: write
     steps:
@@ -63,7 +63,7 @@ jobs:
           otp-version: ${{ env.OTP_VERSION }}
           elixir-version: ${{ env.ELIXIR_VERSION }}
       - run: mix deps.get
-      - run: mix elixir_make.checksum --all --ignore-unavailable
+      - run: mix elixir_make.checksum --all
       - name: Commit checksum.exs
         env:
           TAG_NAME: ${{ github.ref_name }}
@@ -75,7 +75,7 @@ jobs:
 
   test:
     name: CI Checks
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -87,7 +87,7 @@ jobs:
           elixir-version: ${{ env.ELIXIR_VERSION }}
 
       - name: Install cmake
-        run: brew install cmake
+        run: .github/scripts/setup-cmake.sh
 
       - name: Cache deps & build
         uses: actions/cache@v5
@@ -106,14 +106,16 @@ jobs:
 
   publish:
     name: Publish to Hex
-    runs-on: macos-14
+    runs-on: macos-15
     needs: [checksum, test]
+    environment: hex
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v6
         with:
           ref: master
+          persist-credentials: false
 
       - uses: erlef/setup-beam@v1
         with:
@@ -121,7 +123,7 @@ jobs:
           elixir-version: ${{ env.ELIXIR_VERSION }}
 
       - name: Install cmake
-        run: brew install cmake
+        run: .github/scripts/setup-cmake.sh
 
       - name: Set version from tag
         run: |
@@ -142,3 +144,17 @@ jobs:
         env:
           MIX_ENV: dev
           HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
+
+  smoke:
+    name: Smoke test published Hex package (OTP ${{ matrix.otp }})
+    needs: publish
+    strategy:
+      matrix: *release_matrix
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ matrix.otp }}
+          elixir-version: ${{ matrix.elixir }}
+      - run: elixir scripts/release_smoke.exs "${GITHUB_REF_NAME#v}"

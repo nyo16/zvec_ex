@@ -10,7 +10,7 @@ PRIV_DIR = $(MIX_APP_PATH)/priv
 NIF_SO   = $(PRIV_DIR)/libzvec_nif.so
 
 # zvec paths
-ZVEC_VERSION = v0.8.0
+ZVEC_VERSION = v0.9.0
 ZVEC_SRC     = c_src/zvec_vendor
 # Stamp recording which zvec release is checked out; bumping ZVEC_VERSION
 # forces a fresh clone instead of silently reusing a stale vendor tree.
@@ -64,10 +64,8 @@ THIRDPARTY_LIBS = \
 	$(ZVEC_EXT_LIB)/libroaring.a \
 	$(ZVEC_EXT_LIB)/liblz4.a
 
-# RaBitQ-Library static archives. zvec only builds them when RABITQ_SUPPORTED
-# (Linux x86_64), so this is empty on macOS. Recursively expanded (`=`) so the
-# wildcard is evaluated when the link recipe runs, after the zvec build has
-# produced the archives — not when make parses this file on a fresh checkout.
+# RaBitQ archives exist only when upstream enables support for the target.
+# Expand at link time, after the vendor build has produced them.
 RABITQ_LIBS = $(wildcard $(ZVEC_LIB)/librabitq_fastscan.a $(ZVEC_LIB)/librabitq_core.a)
 
 # Don't let the user's shell LDFLAGS / CXXFLAGS / CFLAGS leak into the
@@ -106,12 +104,10 @@ CMAKE_FLAGS = \
 	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
 	-DBUILD_PYTHON_BINDINGS=OFF \
 	-DBUILD_C_BINDINGS=OFF \
-	-DBUILD_TOOLS=OFF \
 	-DBUILD_ZVEC_SHARED=OFF \
 	-DBUILD_ZVEC_AILEGO_SHARED=OFF \
 	-DBUILD_ZVEC_CORE_SHARED=OFF \
-	-DCMAKE_BUILD_TYPE=Release \
-	-DCMAKE_POLICY_VERSION_MINIMUM=3.5
+	-DCMAKE_BUILD_TYPE=Release
 
 .PHONY: all clean
 
@@ -120,7 +116,7 @@ all: $(NIF_SO)
 # Stage 1: Clone the pinned zvec release (re-clones when ZVEC_VERSION changes)
 $(ZVEC_STAMP):
 	rm -rf $(ZVEC_SRC)
-	git clone --branch $(ZVEC_VERSION) --recurse-submodules --depth 1 \
+	git clone --branch $(ZVEC_VERSION) --recurse-submodules --shallow-submodules --depth 1 \
 		https://github.com/alibaba/zvec.git $(ZVEC_SRC)
 	touch $@
 

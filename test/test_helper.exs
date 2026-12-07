@@ -1,3 +1,2 @@
-# RaBitQ indexes only exist in Linux x86_64 builds of zvec; the Linux CI job
-# runs them with `mix test --include rabitq`.
+# CI includes RaBitQ tests on supported macOS and Linux targets.
 ExUnit.start(exclude: [:rabitq])
