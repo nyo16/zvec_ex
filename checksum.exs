@@ -1,3 +1,4 @@
 %{
-  "zvec-nif-2.17-aarch64-apple-darwin-0.8.0.tar.gz" => "sha256:39a29c045e043d6e4bf06bdf1ac61c7a0a2db1134d47463b460575deb68a2bfb",
+  "zvec-nif-2.17-aarch64-apple-darwin-0.9.0.tar.gz" => "sha256:cc3e213a1fca1cdbcd5059505ae5eb7795de8a713c36c8edfd176bb7c16ca765",
+  "zvec-nif-2.18-aarch64-apple-darwin-0.9.0.tar.gz" => "sha256:db67a61366f969ac45fd5cbf0b9fb7434b942c76c427ebe666e1b6d53ee1963b",
 }
