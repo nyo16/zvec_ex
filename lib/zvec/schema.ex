@@ -38,7 +38,7 @@ defmodule Zvec.Schema do
         `Zvec.Query.fts/3`. Options:
         * `:tokenizer` - `"standard"` (default), `"ngram"`, `"jieba"`, or `"whitespace"`
         * `:filters` - token filters applied in order, from `"lowercase"`,
-          `"ascii_folding"`, `"stemmer"` (default `["lowercase"]`)
+          `"ascii_folding"`, `"stemmer"`, `"code"` (default `["lowercase"]`)
         * `:extra_params` - JSON object string with tokenizer/filter settings,
           e.g. `~s({"ngram_min":2,"ngram_max":3})` or `~s({"stemmer_lang":"porter"})`
   """
@@ -89,8 +89,8 @@ defmodule Zvec.Schema do
       `:flat_data_type` (`:vector_fp32`, `:vector_fp16`, `:vector_uint8`) sets the
       storage type of the auxiliary Flat index graph indexes use for refinement.
 
-      RaBitQ indexes (`:hnsw_rabitq`, `:ivf_rabitq`) are only available on
-      x86_64 Linux and Windows builds of zvec.
+      RaBitQ indexes (`:hnsw_rabitq`, `:ivf_rabitq`) are supported on
+      x86_64 and ARM64 builds for macOS and Linux.
   """
   @spec add_vector(t(), String.t(), pos_integer(), keyword()) :: t()
   def add_vector(%__MODULE__{} = schema, name, dimension, opts \\ []) do

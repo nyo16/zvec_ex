@@ -105,7 +105,7 @@ jobs:
       - run: mix deps.get
       - run: mix deps.compile
       - run: mix compile
-      - run: mix test
+      - run: mix test --include rabitq
 
   test-linux:
     name: Tests (ubuntu-24.04 / OTP 27 / Elixir 1.18, incl. RaBitQ)
