@@ -20,7 +20,7 @@ env:
 jobs:
   compile:
     name: Compile & Warnings
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
 
@@ -50,7 +50,7 @@ jobs:
 
   format:
     name: Formatting
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
 
@@ -71,8 +71,8 @@ jobs:
       - run: mix format --check-formatted
 
   test:
-    name: Tests (macos-14 / OTP ${{ matrix.otp }} / Elixir ${{ matrix.elixir }})
-    runs-on: macos-14
+    name: Tests (macos-15 / OTP ${{ matrix.otp }} / Elixir ${{ matrix.elixir }})
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:

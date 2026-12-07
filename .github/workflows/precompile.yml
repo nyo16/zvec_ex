@@ -13,11 +13,11 @@ jobs:
     strategy:
       matrix: &release_matrix
         include:
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             otp: '27'
             elixir: '1.18'
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             otp: '29'
             elixir: '1.20'
@@ -51,7 +51,7 @@ jobs:
 
   checksum:
     needs: precompile
-    runs-on: macos-14
+    runs-on: macos-15
     permissions:
       contents: write
     steps:
@@ -75,7 +75,7 @@ jobs:
 
   test:
     name: CI Checks
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -106,7 +106,7 @@ jobs:
 
   publish:
     name: Publish to Hex
-    runs-on: macos-14
+    runs-on: macos-15
     needs: [checksum, test]
     permissions:
       contents: read
