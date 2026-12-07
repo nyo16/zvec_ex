@@ -108,12 +108,14 @@ jobs:
     name: Publish to Hex
     runs-on: macos-15
     needs: [checksum, test]
+    environment: hex
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v6
         with:
           ref: master
+          persist-credentials: false
 
       - uses: erlef/setup-beam@v1
         with:
