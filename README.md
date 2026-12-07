@@ -7,7 +7,7 @@ Built with [Fine](https://github.com/elixir-nx/fine) for ergonomic C++ NIF integ
 ## Requirements
 
 - Elixir >= 1.16
-- CMake >= 3.26
+- CMake >= 3.26 for source builds. Use 4.3.4 on macOS; 4.5.1 fails to configure Arrow's bundled Boost.Locale.
 - C++17 compiler (GCC 7+ or Clang 5+)
 - Git (to clone zvec source on first build)
 
